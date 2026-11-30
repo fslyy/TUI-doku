@@ -9,10 +9,10 @@ pub fn render_pause_overlay(frame: &mut Frame, app: &App) {
     let buf = frame.buffer_mut();
 
     let overlay = Rect {
-        x: area.x + area.width / 4,
-        y: area.y + area.height / 3,
-        width: area.width / 2,
-        height: area.height / 3,
+        x: area.x + area.width.saturating_sub(54) / 2,
+        y: area.y + area.height.saturating_sub(11) / 2,
+        width: 54u16.min(area.width),
+        height: 11u16.min(area.height),
     };
 
     for y in overlay.y..overlay.y + overlay.height {

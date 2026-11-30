@@ -4,6 +4,7 @@ pub mod game;
 pub mod mainmenu;
 pub mod stats;
 pub mod theme;
+pub mod difficulty;
 
 pub(crate) fn format_duration(duration: Duration) -> String {
     let secs = duration.as_secs();

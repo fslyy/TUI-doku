@@ -19,10 +19,15 @@ fn main() -> color_eyre::Result<()> {
     let mut app = App::new();
 
     while app.running {
-        tui.draw(|frame| match app.screen {
-            Screen::MainMenu => ui::mainmenu::render(frame, &app),
-            Screen::Stats => ui::stats::render(frame, &app),
-            Screen::Game => ui::game::render(frame, &app),
+        tui.draw(|frame| {
+            match app.screen {
+                Screen::MainMenu => ui::mainmenu::render(frame, &app),
+                Screen::Stats => ui::stats::render(frame, &app),
+                Screen::Game => ui::game::render(frame, &app),
+            }
+            if app.show_difficulty_overlay {
+                ui::difficulty::render(frame, &app);
+            }
         })?;
 
         match app.screen {

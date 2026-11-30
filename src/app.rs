@@ -16,6 +16,7 @@ pub struct App {
     pub running: bool,
     pub screen: Screen,
     pub theme: Theme,
+    pub show_difficulty_overlay: bool,
 
     pub board: Board,
     pub solution: Board,
@@ -35,6 +36,7 @@ impl App {
             running: true,
             screen: Screen::MainMenu,
             theme: Theme::default(),
+            show_difficulty_overlay: false,
             board: Board::new([[Cell::empty(); 9]; 9]),
             solution: Board::new([[Cell::empty(); 9]; 9]),
 
@@ -90,15 +92,15 @@ impl App {
             }
 
             Err(err) => {
-                self.start_game();
                 println!("{:?}", err.to_string());
             }
         }
     }
 
-    pub fn start_game(&mut self) {
+    pub fn start_game(&mut self, difficulty: Difficulty) {
         // TO-DO: extra ui screen for selecting difficulty -> then maybe also different stats depending on difficulty
-        let (board, solution) = generate_board(Difficulty::Medium);
+        let (board, solution) = generate_board(difficulty);
+        self.show_difficulty_overlay = false;
         self.board = board;
         self.solution = solution;
         self.screen = Screen::Game;

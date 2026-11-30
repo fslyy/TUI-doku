@@ -1,6 +1,5 @@
 use crate::{
-    app::{App, Screen},
-    board::{Board, check::is_valid_num},
+    app::{App, Screen}, board::{Board, check::is_valid_num, generator::Difficulty},
 };
 use crossterm::event::KeyCode;
 
@@ -12,6 +11,22 @@ pub fn handle_input(app: &mut App) -> std::io::Result<()> {
                     app.pause_game();
                 }
                 _ => {}
+            }
+        } else if app.show_difficulty_overlay {
+            match key.code {
+                KeyCode::Char('e') => {
+                        app.start_game(Difficulty::Easy);
+                    }
+                KeyCode::Char('m') => {
+                        app.start_game(Difficulty::Medium);
+                    }
+                KeyCode::Char('h') => {
+                        app.start_game(Difficulty::Hard);
+                    }
+                KeyCode::Esc => {
+                        app.show_difficulty_overlay = false;
+                    }
+                _ => {} 
             }
         } else {
             match key.code {
@@ -64,7 +79,7 @@ pub fn handle_input(app: &mut App) -> std::io::Result<()> {
                     app.screen = Screen::MainMenu;
                 }
                 KeyCode::Enter if app.win => {
-                    app.start_game();
+                    app.show_difficulty_overlay = true;
                 }
                 _ => {}
             }
