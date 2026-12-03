@@ -202,7 +202,7 @@ mod tests {
     #[test]
     fn test_unique_solution_returns_true() {
         let puzzle = partial_board();
-        let mut solution = puzzle.clone();
+        let mut solution = puzzle;
         solve_board(&mut solution);
         assert!(has_unique_solution(&mut puzzle.clone(), solution));
     }
@@ -210,7 +210,7 @@ mod tests {
     #[test]
     fn test_multi_solution_returns_false() {
         let puzzle = multi_solution_board();
-        let mut solution = puzzle.clone();
+        let mut solution = puzzle;
         solve_board(&mut solution);
         assert!(!has_unique_solution(&mut puzzle.clone(), solution));
     }
