@@ -26,6 +26,7 @@ impl Cell {
             is_valid: true,
         }
     }
+    #[allow(dead_code)] // used in unit tests for now
     pub fn fixed(value: u8) -> Self {
         Self {
             value: Some(value),

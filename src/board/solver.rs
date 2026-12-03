@@ -1,75 +1,53 @@
 use super::Board;
 use rand::seq::SliceRandom;
 
-pub fn fill_board(board: &mut Board) -> bool {
-    let mut bitmask_row: [u32; 9] = [0b0000000; 9];
-    let mut bitmask_col: [u32; 9] = [0b0000000; 9];
-    let mut bitmask_sqr: [u32; 9] = [0b0000000; 9];
-    solve_logic(
-        board,
-        0,
-        0,
-        true,
-        false,
-        &mut bitmask_row,
-        &mut bitmask_col,
-        &mut bitmask_sqr,
-    ) // is this truly random ?
+struct BoardBitmasks {
+    bitmask_row: [u32; 9],
+    bitmask_col: [u32; 9],
+    bitmask_sqr: [u32; 9],
 }
 
-pub fn solve_board(board: &mut Board) -> bool {
-    let mut bitmask_row: [u32; 9] = [0b0000000; 9];
-    let mut bitmask_col: [u32; 9] = [0b0000000; 9];
-    let mut bitmask_sqr: [u32; 9] = [0b0000000; 9];
-    initialize_bitmasks(board, &mut bitmask_row, &mut bitmask_col, &mut bitmask_sqr);
-    solve_logic(
-        board,
-        0,
-        0,
-        false,
-        false,
-        &mut bitmask_row,
-        &mut bitmask_col,
-        &mut bitmask_sqr,
-    )
-}
+impl BoardBitmasks {
+    pub fn new() -> Self {
+        Self {
+            bitmask_col: [0b0000000; 9],
+            bitmask_row: [0b0000000; 9],
+            bitmask_sqr: [0b0000000; 9],
+        }
+    }
 
-pub fn has_unique_solution(board: &mut Board, solution: Board) -> bool {
-    let mut tried_solution = board.clone();
-    let mut bitmask_row: [u32; 9] = [0b0000000; 9];
-    let mut bitmask_col: [u32; 9] = [0b0000000; 9];
-    let mut bitmask_sqr: [u32; 9] = [0b0000000; 9];
-    initialize_bitmasks(board, &mut bitmask_row, &mut bitmask_col, &mut bitmask_sqr);
-    solve_logic(
-        &mut tried_solution,
-        0,
-        0,
-        false,
-        true,
-        &mut bitmask_row,
-        &mut bitmask_col,
-        &mut bitmask_sqr,
-    );
-
-    tried_solution.get_cells_as_str() == solution.get_cells_as_str()
-}
-
-fn initialize_bitmasks(
-    board: &mut Board,
-    bitmask_row: &mut [u32; 9],
-    bitmask_col: &mut [u32; 9],
-    bitmask_sqr: &mut [u32; 9],
-) {
-    for row in 0..9 {
-        for col in 0..9 {
-            if board.cells[row][col].value.is_some() {
-                let value = board.cells[row][col].value.unwrap() as u32;
-                bitmask_row[row] |= 1 << value;
-                bitmask_col[col] |= 1 << value;
-                bitmask_sqr[(row / 3) * 3 + (col / 3)] |= 1 << value;
+    pub fn update_bitmasks(&mut self, board: Board) {
+        for row in 0..9 {
+            for col in 0..9 {
+                if board.cells[row][col].value.is_some() {
+                    let value = board.cells[row][col].value.unwrap() as u32;
+                    self.bitmask_row[row] |= 1 << value;
+                    self.bitmask_col[col] |= 1 << value;
+                    self.bitmask_sqr[(row / 3) * 3 + (col / 3)] |= 1 << value;
+                }
             }
         }
     }
+}
+
+pub fn fill_board(board: &mut Board) -> bool {
+    let mut bitmasks: BoardBitmasks = BoardBitmasks::new();
+    solve_logic(board, 0, 0, true, false, &mut bitmasks) // is this truly random ?
+}
+
+pub fn solve_board(board: &mut Board) -> bool {
+    let mut bitmasks: BoardBitmasks = BoardBitmasks::new();
+    bitmasks.update_bitmasks(*board);
+    solve_logic(board, 0, 0, false, false, &mut bitmasks)
+}
+
+pub fn has_unique_solution(board: &mut Board, solution: Board) -> bool {
+    let mut tried_solution = *board;
+    let mut bitmasks: BoardBitmasks = BoardBitmasks::new();
+    bitmasks.update_bitmasks(*board);
+    solve_logic(&mut tried_solution, 0, 0, false, true, &mut bitmasks);
+
+    tried_solution.get_cells_as_str() == solution.get_cells_as_str()
 }
 
 fn solve_logic(
@@ -78,19 +56,16 @@ fn solve_logic(
     col: usize,
     random: bool,
     reverse: bool,
-    bitmask_row: &mut [u32; 9],
-    bitmask_col: &mut [u32; 9],
-    bitmask_sqr: &mut [u32; 9],
+    bitmasks: &mut BoardBitmasks,
 ) -> bool {
     let n = 9;
 
-    let mut numbers = [0; 9];
-
-    if reverse {
-        numbers = [9, 8, 7, 6, 5, 4, 3, 2, 1];
+    let mut numbers = if reverse {
+        [9, 8, 7, 6, 5, 4, 3, 2, 1]
     } else {
-        numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-    }
+        [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    };
+
     if random {
         numbers.shuffle(&mut rand::rng());
     }
@@ -100,58 +75,31 @@ fn solve_logic(
     }
 
     if col == n {
-        return solve_logic(
-            board,
-            row + 1,
-            0,
-            random,
-            reverse,
-            bitmask_row,
-            bitmask_col,
-            bitmask_sqr,
-        );
+        return solve_logic(board, row + 1, 0, random, reverse, bitmasks);
     }
 
     if board.cells[row][col].value.is_some() {
-        return solve_logic(
-            board,
-            row,
-            col + 1,
-            random,
-            reverse,
-            bitmask_row,
-            bitmask_col,
-            bitmask_sqr,
-        );
+        return solve_logic(board, row, col + 1, random, reverse, bitmasks);
     }
 
     let sqr = (row / 3) * 3 + (col / 3);
 
     for num in numbers {
-        if (bitmask_col[col] & 1 << num == 0)
-            && (bitmask_row[row] & 1 << num == 0)
-            && (bitmask_sqr[sqr] & 1 << num == 0)
+        if (bitmasks.bitmask_col[col] & 1 << num == 0)
+            && (bitmasks.bitmask_row[row] & 1 << num == 0)
+            && (bitmasks.bitmask_sqr[sqr] & 1 << num == 0)
         {
             board.cells[row][col].value = Some(num);
-            bitmask_row[row] |= 1 << num;
-            bitmask_col[col] |= 1 << num;
-            bitmask_sqr[sqr] |= 1 << num;
-            if solve_logic(
-                board,
-                row,
-                col + 1,
-                random,
-                reverse,
-                bitmask_row,
-                bitmask_col,
-                bitmask_sqr,
-            ) {
+            bitmasks.bitmask_row[row] |= 1 << num;
+            bitmasks.bitmask_col[col] |= 1 << num;
+            bitmasks.bitmask_sqr[sqr] |= 1 << num;
+            if solve_logic(board, row, col + 1, random, reverse, bitmasks) {
                 return true;
             }
             board.cells[row][col].value = None;
-            bitmask_row[row] &= !(1 << num);
-            bitmask_col[col] &= !(1 << num);
-            bitmask_sqr[sqr] &= !(1 << num);
+            bitmasks.bitmask_row[row] &= !(1 << num);
+            bitmasks.bitmask_col[col] &= !(1 << num);
+            bitmasks.bitmask_sqr[sqr] &= !(1 << num);
         }
     }
 

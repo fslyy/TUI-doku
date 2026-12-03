@@ -8,18 +8,18 @@ pub fn handle_input(app: &mut App) -> std::io::Result<()> {
         if app.show_difficulty_overlay {
             match key.code {
                 KeyCode::Char('e') => {
-                        app.start_game(Difficulty::Easy);
-                    }
+                    app.start_game(Difficulty::Easy);
+                }
                 KeyCode::Char('m') => {
-                        app.start_game(Difficulty::Medium);
-                    }
+                    app.start_game(Difficulty::Medium);
+                }
                 KeyCode::Char('h') => {
-                        app.start_game(Difficulty::Hard);
-                    }
+                    app.start_game(Difficulty::Hard);
+                }
                 KeyCode::Esc => {
-                        app.show_difficulty_overlay = false;
-                    }
-                _ => {} 
+                    app.show_difficulty_overlay = false;
+                }
+                _ => {}
             }
         } else {
             match key.code {

@@ -32,7 +32,7 @@ pub fn generate_board(difficulty: Difficulty) -> (Board, Board) {
 }
 
 fn remove_nums_from_board(solved_board: Board, difficulty: Difficulty) -> Option<Board> {
-    let mut generated_board = solved_board.clone();
+    let mut generated_board = solved_board;
 
     let mut indices: Vec<usize> = (0..81).collect();
     indices.shuffle(&mut rand::rng());
